@@ -1,3 +1,4 @@
 design/out/*.svg
+design/out/*.html
 .DS_Store
 .build/
