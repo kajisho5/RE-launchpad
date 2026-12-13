@@ -4,3 +4,4 @@ design/out/*.html
 .build/
 dist/
 __pycache__/
+design/out/*-1x.png

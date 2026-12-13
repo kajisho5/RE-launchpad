@@ -60,6 +60,15 @@ final class AppModel {
 
     var appearance: String? { options.appearance }
 
+    /// 起動したとき、ひらく画面を出すかどうか。分類フォルダがもうあるときだけ出す。
+    var opensLauncher: Bool {
+        !options.opensSetup && !options.runsAutomatically && Manifest.exists(in: root)
+    }
+
+    func makeLauncherModel() -> LauncherModel {
+        LauncherModel(root: root, unsortedName: unsortedName, appRoots: options.appRoots, launchItem: options.launchItem)
+    }
+
     /// 書き出し先を、利用者に分かる言い方にする（ホームからの道順）。
     var rootDisplay: String {
         let home = FileManager.default.homeDirectoryForCurrentUser.path

@@ -98,12 +98,40 @@ shot 07-done-light; quit
 python3 scripts/ci_verify.py export "$WORK/export.json" "$WORK/Apps"
 
 echo "== 変わりが無いときに開き直す"
-launch ja "$ROOT" -appearance light; shot 08-no-change; quit
+launch ja "$ROOT" -appearance light -setup YES; shot 08-no-change; quit
+
+echo "== ひらく画面（分類フォルダがあるときに、何も指定せず開く）"
+BEFORE_LAUNCHER="$(cd "$ROOT" && find . | LC_ALL=C sort | shasum -a 256 | cut -d' ' -f1)"
+STARTED="$(python3 -c 'import time; print(time.time())')"
+launch ja "$ROOT"
+wait_for "ひらく画面の窓が出る" "$PADTOOL" window "$(pgrep -x RELaunchpad | head -1)"
+python3 -c "import sys, time; print('ひらく画面が出るまで: %.1f 秒（0.5 秒きざみの目安）' % (time.time() - float(sys.argv[1])))" "$STARTED"
+shot 12-launcher
+key() { osascript -e "tell application \"System Events\" to key code $1" >/dev/null 2>"$WORK/key.err" || { echo "::warning::キーを送れなかった: $(cat "$WORK/key.err")"; return 1; }; }
+if key 124 && key 36; then shot 13-launcher-folder; else echo "::warning::キーでフォルダを開く場面は撮れなかった"; fi
+if key 53 && key 53; then
+  wait_for "Esc で、何も開かずに終わる" bash -c '! pgrep -x RELaunchpad'
+  echo "OK: Esc でフォルダを閉じ、もう一度の Esc で終わった"
+else
+  quit
+fi
+launch en "$ROOT"; shot 14-launcher-en; quit
+[ -z "$(find "$WORK/Apps" -name launched)" ] || { echo "::error::見ただけなのに、アプリが開かれている"; find "$WORK/Apps" -name launched; exit 1; }
+
+echo "== ひらく画面からアプリを開く"
+launch ja "$ROOT" -launchItem "ソラノート"
+wait_for "押したアプリが実際に起動する" test -f "$WORK/Apps/ソラノート.app/Contents/launched"
+wait_for "開いたあと、RE-launchpad が終わる" bash -c '! pgrep -x RELaunchpad'
+[ "$(find "$WORK/Apps" -name launched | wc -l | tr -d ' ')" = "1" ] || { echo "::error::押していないアプリまで開かれている"; find "$WORK/Apps" -name launched; exit 1; }
+rm -f "$WORK/Apps/ソラノート.app/Contents/launched"
+[ "$(cd "$ROOT" && find . | LC_ALL=C sort | shasum -a 256 | cut -d' ' -f1)" = "$BEFORE_LAUNCHER" ] || { echo "::error::ひらく画面を使っただけで、分類フォルダの中身が変わっている"; exit 1; }
+echo "OK: ひらく画面からアプリが開き、RE-launchpad は終わった。分類フォルダは変わっていない"
 
 echo "== アプリを1つ足し、1つ消してから開き直す"
 python3 scripts/ci_verify.py change "$WORK/Apps"
-launch ja "$ROOT" -appearance light; shot 09-update-light; quit
-launch ja "$ROOT" -appearance dark; shot 10-update-dark; quit
+launch ja "$ROOT" -appearance light -setup YES; shot 09-update-light; quit
+launch ja "$ROOT" -appearance dark -setup YES; shot 10-update-dark; quit
+launch ja "$ROOT"; shot 15-launcher-notice; quit
 "$PADTOOL" verify "$ROOT" > "$WORK/before-update.json"
 python3 scripts/ci_verify.py export "$WORK/before-update.json" "$WORK/Apps" --after-change
 launch ja "$ROOT" -appearance light -auto YES

@@ -65,3 +65,29 @@
 "error.export.detail" = "エイリアスを %lld 個作ったところで止まりました。作った分は残っています。やり直すときは、できかけのフォルダを消すか、書き出し先を変えてください。\n場所：%@\n理由：%@";
 "error.update.title" = "更新の途中で止まりました";
 "error.update.detail" = "%lld 個を足し、%lld 個をゴミ箱に入れたところで止まりました。もう一度開くと、残りを続けられます。\n場所：%@\n理由：%@";
+
+/* ひらく画面 */
+"launcher.notice.both" = "新しいアプリが %lld 個、無くなったアプリが %lld 個あります";
+"launcher.notice.added" = "新しいアプリが %lld 個あります";
+"launcher.notice.removed" = "無くなったアプリが %lld 個あります";
+"launcher.update" = "分類を更新";
+"launcher.update.quiet" = "分類を更新…";
+"launcher.missing" = "「%@」は見つかりません。アプリが削除されたか、別の場所に動かされています。";
+"launcher.openFailed" = "「%@」を開けませんでした。%@";
+"launcher.folder.missing" = "%lld 個は見つかりません";
+"launcher.empty.title" = "分類フォルダは空です";
+"launcher.empty.detail" = "Finder でフォルダを作り、アプリのエイリアスを入れると、ここに並びます。";
+"launcher.unreadable.title" = "分類フォルダを読めません";
+"launcher.unreadable.detail" = "%@";
+"a11y.folder" = "%@、フォルダ、%lld 個";
+
+/* メニュー */
+"menu.about" = "RE-launchpad について";
+"menu.hide" = "RE-launchpad を隠す";
+"menu.quit" = "RE-launchpad を終了";
+"menu.edit" = "編集";
+"menu.copy" = "コピー";
+"menu.selectAll" = "すべてを選択";
+"menu.window" = "ウインドウ";
+"menu.minimize" = "しまう";
+"menu.close" = "閉じる";
