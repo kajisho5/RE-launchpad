@@ -91,3 +91,7 @@
 "menu.window" = "Window";
 "menu.minimize" = "Minimize";
 "menu.close" = "Close";
+
+/* Updates */
+"menu.checkUpdates" = "Check for Updates…";
+"launcher.appUpdate" = "Version %@ is available…";

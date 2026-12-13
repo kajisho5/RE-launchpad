@@ -59,6 +59,8 @@ final class AppModel {
     }
 
     var appearance: String? { options.appearance }
+    var skipsUpdateCheck: Bool { options.skipsUpdateCheck }
+    var installsUpdateNow: Bool { options.installsUpdateNow }
 
     /// 起動したとき、ひらく画面を出すかどうか。分類フォルダがもうあるときだけ出す。
     var opensLauncher: Bool {

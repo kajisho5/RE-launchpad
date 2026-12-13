@@ -13,6 +13,10 @@ struct LaunchOptions: Sendable {
     var opensSetup: Bool
     /// ひらく画面で、この名前のアプリを自動で押す（自動テスト用）。
     var launchItem: String?
+    /// 新しいバージョンを調べない（自動テスト用。画面を撮っている最中に、更新の窓が出ないように）。
+    var skipsUpdateCheck: Bool
+    /// 起動してすぐ新しいバージョンを調べ、人に聞かずに入れ替える（自動アップデートの通し確認用）。
+    var installsUpdateNow: Bool
 
     static let rootKey = "rootPath"
 
@@ -30,7 +34,9 @@ struct LaunchOptions: Sendable {
             runsAutomatically: defaults.bool(forKey: "auto"),
             appearance: defaults.string(forKey: "appearance"),
             opensSetup: defaults.bool(forKey: "setup"),
-            launchItem: defaults.string(forKey: "launchItem")
+            launchItem: defaults.string(forKey: "launchItem"),
+            skipsUpdateCheck: defaults.bool(forKey: "skipUpdateCheck"),
+            installsUpdateNow: defaults.bool(forKey: "installUpdateNow")
         )
     }
 }

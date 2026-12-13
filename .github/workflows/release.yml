@@ -58,8 +58,51 @@ jobs:
       xcode: "27.2"
     secrets: inherit
 
-  publish:
+  # 自動アップデート用の更新情報（appcast.xml）を作る。公証済みの dmg を、Sparkle の道具で署名する。
+  appcast:
     needs: [version, notarize]
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: RE-launchpad-notarized
+          path: out
+      - name: Make the appcast
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          [ -n "${SPARKLE_PRIVATE_KEY:-}" ] || { echo "::error::Secret SPARKLE_PRIVATE_KEY が無い（runway の sparkle-updater.txt にこのリポがあるか確認）"; exit 1; }
+          dmg="out/RE-launchpad-$VERSION.dmg"
+          [ -f "$dmg" ] || { echo "::error::配布物が見つからない"; ls -la out; exit 1; }
+          swift package resolve
+          tools="$(find .build/artifacts -type d -path '*Sparkle/bin' | head -1)"
+          [ -x "$tools/generate_appcast" ] || { echo "::error::Sparkle の道具が見つからない"; exit 1; }
+          site="$(mktemp -d)"
+          cp "$dmg" "$site/"
+          cp "docs/release-notes/$VERSION.md" "$site/RE-launchpad-$VERSION.md"
+          key="$(mktemp)"
+          printf '%s' "$SPARKLE_PRIVATE_KEY" > "$key"
+          "$tools/generate_appcast" --ed-key-file "$key" \
+            --download-url-prefix "https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/" \
+            --link "https://github.com/$GITHUB_REPOSITORY" --embed-release-notes \
+            -o "$site/appcast.xml" "$site"
+          : > "$key"
+          grep -q 'sparkle:edSignature=' "$site/appcast.xml" || { echo "::error::appcast に署名が入っていない"; cat "$site/appcast.xml"; exit 1; }
+          grep -q "<sparkle:shortVersionString>$VERSION</sparkle:shortVersionString>" "$site/appcast.xml" || { echo "::error::appcast のバージョンが違う"; cat "$site/appcast.xml"; exit 1; }
+          cat "$site/appcast.xml"
+          cp "$site/appcast.xml" out/appcast.xml
+      - uses: actions/upload-artifact@v7
+        with:
+          name: appcast
+          path: out/appcast.xml
+          retention-days: 30
+
+  publish:
+    needs: [version, notarize, appcast]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -70,6 +113,15 @@ jobs:
         with:
           name: RE-launchpad-notarized
           path: out
+      - uses: actions/download-artifact@v8
+        with:
+          name: appcast
+          path: out
+      # アプリに入れてある公開鍵で、dmg の署名を確かめる（アプリが更新を受け取るときと同じ確かめ方）。合わなければ出さない。
+      - name: Verify the update signature with the public key in the app
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: python3 scripts/verify_appcast.py "out/RE-launchpad-$VERSION.dmg" out/appcast.xml "$VERSION"
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -78,6 +130,6 @@ jobs:
           set -euo pipefail
           file="out/RE-launchpad-$VERSION.dmg"
           [ -f "$file" ] || { echo "::error::配布物が見つからない"; ls -la out; exit 1; }
-          gh release create "v$VERSION" "$file" \
+          gh release create "v$VERSION" "$file" out/appcast.xml \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "RE-launchpad $VERSION" --notes-file "docs/release-notes/$VERSION.md"

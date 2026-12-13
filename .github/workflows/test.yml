@@ -66,11 +66,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      # リリースのときと同じ作り方（Apple シリコンと Intel の両対応）でも組み立てられることを確かめる
-      - name: Build the universal app (same as the release build)
-        if: matrix.xcode != ''
-        run: scripts/build_app.sh
-
+      # このあとの手順はアプリを作り直す（dist を空にする）ので、画像は先に預ける
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v7
@@ -79,6 +75,15 @@ jobs:
           path: dist/screenshots
           if-no-files-found: warn
           retention-days: 30
+
+      # 古いバージョンを入れ、仮の配布元から新しいバージョンに自動で入れ替わることを通しで確かめる
+      - name: Auto-update, end to end
+        run: scripts/ci_update.sh
+
+      # リリースのときと同じ作り方（Apple シリコンと Intel の両対応）でも組み立てられることを確かめる
+      - name: Build the universal app (same as the release build)
+        if: matrix.xcode != ''
+        run: scripts/build_app.sh
 
   # Launchpad がまだある macOS 15 のランナーから、本物の記録を取り出す（表の形が想定どおりかを見るため）。
   real-record:

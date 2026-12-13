@@ -307,6 +307,16 @@ struct LauncherBar: View {
             }
         }
         .frame(maxWidth: .infinity)
+        .overlay(alignment: .bottomLeading) {
+            if let version = model.updateVersion {
+                Button(L("launcher.appUpdate", version)) { model.updateApp() }
+                    .buttonStyle(.plain)
+                    .font(.callout)
+                    .foregroundStyle(.white.opacity(0.72))
+                    .padding(.leading, 30)
+                    .padding(.bottom, 26)
+            }
+        }
     }
 
     private var noticeText: String? {
