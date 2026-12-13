@@ -1,0 +1,67 @@
+/* RE-launchpad の画面の言葉（日本語） */
+
+"folder.root" = "アプリの分類";
+"folder.unsorted" = "未分類";
+"path.home" = "ホーム";
+
+"action.reveal" = "Finder で開く";
+"action.chooseRecord" = "ファイルを選ぶ";
+"action.chooseAnotherRecord" = "別の記録を開く";
+"action.change" = "変える";
+"action.export" = "フォルダを作る";
+"action.update" = "更新する";
+
+"record.notFound.title" = "昔の Launchpad の記録が、この Mac に見つかりませんでした";
+"record.notFound.detail" = "Time Machine などから戻した記録のファイルがあれば、選んで読み込めます。ファイルの名前は「db」で、「com.apple.dock.launchpad」というフォルダの中の「db」フォルダにあります。";
+"record.unreadable.title" = "記録を開けませんでした";
+"record.unreadable.detail" = "ファイルが壊れているか、読む許可がありません。別のファイルを選べます。\n理由：%@";
+"record.unexpected.title" = "Launchpad の記録ではないようです";
+"record.unexpected.detail" = "開けましたが、中身が Launchpad の記録の形をしていません。別のファイルを選べます。\n理由：%@";
+"record.empty.title" = "記録はありましたが、フォルダが1つもありませんでした";
+"record.empty.detail" = "Launchpad でフォルダ分けをしていなかったようです。戻す分類がありません。別の記録があれば選べます。";
+
+"review.title" = "昔の分類が見つかりました";
+"review.summary" = "フォルダ %lld 個、アプリ %lld 個";
+"review.folder.count" = "%lld 個";
+"review.folder.unsorted" = "%lld 個\nフォルダに入れていなかったアプリ";
+"review.folder.missing" = "%lld 個は見つかりません\nエイリアスを作りません";
+"review.folder.conflict" = "同じ名前のフォルダあり\n上書きしません";
+"a11y.missing" = "%@、この Mac に見つかりません";
+
+"bar.destination" = "書き出し先";
+"bar.folder" = "分類フォルダ";
+"bar.willCreate" = "フォルダ %lld 個、エイリアス %lld 個を作ります";
+"bar.willUpdate" = "%lld 個を足し、%lld 個をゴミ箱に入れます";
+"bar.stopped.conflict" = "同じ名前のフォルダがあるので止めています。\n書き出し先を変えると進めます。";
+"bar.stopped.file" = "書き出し先と同じ名前のファイルがあるので止めています。\n書き出し先を変えると進めます。";
+
+"update.title" = "前回から変わったところ";
+"update.summary" = "足す %lld 個、片付ける %lld 個";
+"update.add.title" = "「%@」に足す";
+"update.add.note" = "%lld 個\n新しく入れたアプリ";
+"update.remove.title" = "ゴミ箱に入れる";
+"update.remove.note" = "%lld 個\nアプリが無くなったエイリアス";
+"update.none.title" = "変わりはありません";
+"update.none.detail" = "新しく入れたアプリも、無くなったアプリもありませんでした。";
+
+"done.export.title" = "できました";
+"done.export.summary" = "フォルダ %lld 個、エイリアス %lld 個を作りました。";
+"done.update.title" = "更新しました";
+"done.update.summary" = "%lld 個を足し、%lld 個をゴミ箱に入れました。";
+
+"dock.title" = "Dock に置くと、Launchpad のように使えます";
+"dock.step1" = "「Finder で開く」を押します。";
+"dock.step2" = "「%@」フォルダを、Dock の区切り線とゴミ箱の間にドラッグします。";
+"dock.step3" = "Dock に置いたフォルダを右クリックすると、中身の見せ方をグリッドに変えられます。";
+
+"panel.record.message" = "昔の Launchpad の記録のファイル（db）を選んでください";
+"panel.record.prompt" = "読み込む";
+"panel.destination.message" = "「%@」フォルダを置く場所を選んでください";
+"panel.destination.prompt" = "ここに置く";
+
+"error.manifest.title" = "この分類フォルダの目印が読めませんでした";
+"error.manifest.detail" = "フォルダの中の目印のファイルが壊れています。フォルダの名前を変えるか別の場所に移してから、もう一度開いてください。\n理由：%@";
+"error.export.title" = "途中で止まりました";
+"error.export.detail" = "エイリアスを %lld 個作ったところで止まりました。作った分は残っています。やり直すときは、できかけのフォルダを消すか、書き出し先を変えてください。\n場所：%@\n理由：%@";
+"error.update.title" = "更新の途中で止まりました";
+"error.update.detail" = "%lld 個を足し、%lld 個をゴミ箱に入れたところで止まりました。もう一度開くと、残りを続けられます。\n場所：%@\n理由：%@";

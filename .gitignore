@@ -1,0 +1,6 @@
+design/out/*.svg
+design/out/*.html
+.DS_Store
+.build/
+dist/
+__pycache__/
