@@ -130,6 +130,8 @@ macOS 26 で消えた Launchpad のフォルダ分けを、Mac に残ってい�
 
 Liquid Glass は macOS 26 の SwiftUI 標準機能で作る（[glassEffect](https://developer.apple.com/documentation/swiftui/view/glasseffect(_:in:))、[GlassButtonStyle](https://developer.apple.com/documentation/swiftui/glassbuttonstyle)、[Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass)）。見本はブラウザのぼかしで似せたもので、本物のガラスの屈折や光り方とは細部が違う。本番の見た目はランナーで撮った画像で確かめる。
 
+**採用は案1。** ただし実装では窓の地を半透明にするのをやめ、OS 標準の不透明な地にした（ランナーで撮ると後ろの色を拾って灰色にくすみ、文字が読みにくかったため）。ガラスは下の操作の帯とボタンだけに使う。決まりは `DESIGN.md` に残した。
+
 1回目の中でのおすすめは C。 選ばなくても全部が一目で見え、Launchpad でフォルダを開いたときの見た目に一番近い。A はフォルダが多いときに強いが、1つずつ押さないと中が見えない。B は「何が起きるか」は一番伝わるが、アプリ名が出ない。
 
 色の決まり（3案共通）：正常なときは地と文字の色だけ。消えたアプリは橙＋点線の枠＋言葉、止まる所は赤＋言葉。押せる所は Mac の設定のアクセント色。ダークモードは OS の標準色に従う。
