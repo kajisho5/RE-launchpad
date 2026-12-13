@@ -1,4 +1,5 @@
 import CoreGraphics
+import CryptoKit
 import Foundation
 import PadCore
 
@@ -6,6 +7,7 @@ import PadCore
 //   padtool inspect [記録ファイル]   記録を読んで、分類を JSON で出す（場所を省くと、この Mac の記録を探す）
 //   padtool verify <書き出し先>      できたフォルダとエイリアスの指す先を JSON で出す
 //   padtool window <プロセス番号>    そのアプリの窓の番号を出す（画面を撮るのに使う）
+//   padtool keygen                   確認用の使い捨ての署名鍵を作る（1行目が秘密鍵の種、2行目が公開鍵。どちらも base64）
 
 func emit(_ object: Any) {
     let data = try! JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys])
@@ -95,6 +97,12 @@ case "window":
         fail("no window for pid \(pid)", code: 3)
     }
     print(number)
+
+case "keygen":
+    // 自動アップデートの通し確認にだけ使う。本物の鍵は runway が作り、ここには出てこない。
+    let key = Curve25519.Signing.PrivateKey()
+    print(key.rawRepresentation.base64EncodedString())
+    print(key.publicKey.rawRepresentation.base64EncodedString())
 
 default:
     fail("unknown command: \(command)", code: 64)

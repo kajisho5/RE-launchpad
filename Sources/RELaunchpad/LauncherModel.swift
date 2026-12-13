@@ -46,6 +46,9 @@ final class LauncherModel {
     let root: URL
     var onQuit: (() -> Void)?
     var onSetup: (() -> Void)?
+    var onUpdateApp: (() -> Void)?
+    /// 入れられる新しいバージョン（あれば、左下に小さく知らせる）。
+    var updateVersion: String?
 
     private let unsortedName: String
     private let appRoots: [URL]?
@@ -183,6 +186,10 @@ final class LauncherModel {
 
     func setup() {
         onSetup?()
+    }
+
+    func updateApp() {
+        onUpdateApp?()
     }
 
     func revealRoot() {

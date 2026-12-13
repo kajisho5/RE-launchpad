@@ -91,3 +91,7 @@
 "menu.window" = "ウインドウ";
 "menu.minimize" = "しまう";
 "menu.close" = "閉じる";
+
+/* 自動アップデート */
+"menu.checkUpdates" = "アップデートを確認…";
+"launcher.appUpdate" = "新しいバージョン %@ があります…";

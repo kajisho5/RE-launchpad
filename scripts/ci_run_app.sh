@@ -26,7 +26,7 @@ RECORD_SUM="$(shasum -a 256 "$RECORD" | cut -d' ' -f1)"
 
 launch() { # launch <言語> <書き出し先> [追加の引数…]
   local lang="$1" root="$2"; shift 2
-  open -n "$APP" --args -AppleLanguages "($lang)" -ApplePersistenceIgnoreState YES \
+  open -n "$APP" --args -AppleLanguages "($lang)" -ApplePersistenceIgnoreState YES -skipUpdateCheck YES \
     -recordPath "$RECORD" -rootPath "$root" -appDirs "$WORK/Apps" "$@"
   local n
   for n in $(seq 1 40); do
@@ -85,7 +85,7 @@ launch ja "$ROOT" -appearance dark -auto YES; shot 05-conflict-dark; quit
 rm -rf "$ROOT"
 
 echo "== 記録が無いとき"
-open -n "$APP" --args -AppleLanguages "(ja)" -ApplePersistenceIgnoreState YES \
+open -n "$APP" --args -AppleLanguages "(ja)" -ApplePersistenceIgnoreState YES -skipUpdateCheck YES \
   -recordPath "$WORK/nowhere/db" -rootPath "$ROOT" -appDirs "$WORK/Apps" -appearance light
 wait_for "アプリの起動" pgrep -x RELaunchpad
 shot 06-no-record; quit
@@ -148,7 +148,7 @@ rm -rf "$ROOT_AUTO"
 if [ -e "$USUAL" ]; then mv "$USUAL" "$WORK/usual-backup"; fi
 mkdir -p "$USUAL"
 cp "$RECORD" "$USUAL/db"
-open -n "$APP" --args -AppleLanguages "(ja)" -ApplePersistenceIgnoreState YES \
+open -n "$APP" --args -AppleLanguages "(ja)" -ApplePersistenceIgnoreState YES -skipUpdateCheck YES \
   -rootPath "$ROOT_AUTO" -appDirs "$WORK/Apps" -appearance light -auto YES
 wait_for "自動で見つけた記録から、目印のファイルができる" test -f "$ROOT_AUTO/.re-launchpad.json"
 quit

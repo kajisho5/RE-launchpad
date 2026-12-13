@@ -21,13 +21,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var model: AppModel?
     private var mainWindow: NSWindow?
     private var launcher: LauncherWindowController?
+    private var updater: AppUpdater?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let model = AppModel()
         self.model = model
-        NSApp.mainMenu = MainMenu.make()
-        if model.opensLauncher {
+        let opensLauncher = model.opensLauncher
+        if !model.skipsUpdateCheck {
+            let updater = AppUpdater(installsNow: model.installsUpdateNow)
+            updater.holdsBackWindows = opensLauncher
+            updater.start()
+            self.updater = updater
+        }
+        NSApp.mainMenu = MainMenu.make(updater: updater)
+        if opensLauncher {
             showLauncher(model)
+            updater?.probeIfDue()
         } else {
             showMainWindow(model)
         }
@@ -41,16 +50,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func showLauncher(_ model: AppModel) {
         let launcherModel = model.makeLauncherModel()
         launcherModel.onQuit = { NSApp.terminate(nil) }
-        launcherModel.onSetup = { [weak self] in
-            guard let self else { return }
-            // 先に窓を出してから閉じる（最後の窓が閉じたと見なされて、アプリが終わらないように）
-            self.showMainWindow(model)
-            self.launcher?.close()
-            self.launcher = nil
+        launcherModel.onSetup = { [weak self] in self?.leaveLauncher(model) }
+        launcherModel.onUpdateApp = { [weak self] in
+            self?.leaveLauncher(model)
+            self?.updater?.checkNow()
         }
+        launcherModel.updateVersion = updater?.pendingVersion
+        updater?.onFoundUpdate = { [weak launcherModel] version in launcherModel?.updateVersion = version }
         let controller = LauncherWindowController(model: launcherModel)
         launcher = controller
         controller.show()
+    }
+
+    /// ひらく画面をやめて、ふつうの窓に移る。
+    private func leaveLauncher(_ model: AppModel) {
+        // 先に窓を出してから閉じる（最後の窓が閉じたと見なされて、アプリが終わらないように）
+        showMainWindow(model)
+        launcher?.close()
+        launcher = nil
+        updater?.holdsBackWindows = false
     }
 
     private func showMainWindow(_ model: AppModel) {
@@ -77,11 +95,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 /// メニューバー。SwiftUI の App を使わないので、要る物だけ自分で並べる。
 @MainActor
 enum MainMenu {
-    static func make() -> NSMenu {
+    static func make(updater: AppUpdater?) -> NSMenu {
         let main = NSMenu()
 
         let app = NSMenu()
         app.addItem(withTitle: L("menu.about"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        if let updater {
+            let check = app.addItem(withTitle: L("menu.checkUpdates"), action: updater.checkAction, keyEquivalent: "")
+            check.target = updater.checkTarget
+        }
         app.addItem(.separator())
         app.addItem(withTitle: L("menu.hide"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         app.addItem(.separator())

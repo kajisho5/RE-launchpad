@@ -16,7 +16,7 @@ mkdir -p "$WORK" "$OUT"
 python3 scripts/make_fixture.py record normal "$WORK/record" >/dev/null
 python3 scripts/make_fixture.py apps "$WORK/Apps" --icons >/dev/null
 
-open -n "$APP" --args -AppleLanguages "(ja)" -ApplePersistenceIgnoreState YES \
+open -n "$APP" --args -AppleLanguages "(ja)" -ApplePersistenceIgnoreState YES -skipUpdateCheck YES \
   -recordPath "$WORK/record/db" -rootPath "$ROOT" -appDirs "$WORK/Apps" -auto YES
 for n in $(seq 1 60); do [ -f "$ROOT/.re-launchpad.json" ] && break; sleep 0.5; done
 pkill -x RELaunchpad
