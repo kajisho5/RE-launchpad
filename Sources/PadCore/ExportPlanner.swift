@@ -83,9 +83,9 @@ public enum ExportPlanner {
             problem = nil
         }
 
-        var seen = Set(installed.map { $0.bundleID.lowercased() })
-        for app in record.looseApps { seen.insert(app.bundleID.lowercased()) }
-        seen.formUnion(foldered)
+        // 「見たアプリ」は、いま入っているアプリだけ。記録に載っていても入っていないアプリは入れない
+        // （あとで入れ直したときに「新しく入れたアプリ」として「未分類」に足せるように）
+        let seen = Set(installed.map { $0.bundleID.lowercased() })
 
         return ExportPlan(root: root, folders: folders, problem: problem, seen: seen.sorted())
     }

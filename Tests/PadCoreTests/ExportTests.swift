@@ -48,7 +48,8 @@ struct ExportTests {
         #expect(plan.missingCount == 1)
         #expect(plan.problem == nil)
         #expect(plan.canExport)
-        #expect(plan.seen.contains("test.kakuu.senbiki"))
+        #expect(!plan.seen.contains("test.kakuu.senbiki"), "入っていないアプリは「見たアプリ」に入れない")
+        #expect(plan.seen.contains("test.kakuu.atokara"))
         #expect(!FileManager.default.fileExists(atPath: root.path), "計画を作るだけでは何も作らない")
     }
 

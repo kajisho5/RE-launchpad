@@ -34,6 +34,21 @@ struct RecordReaderTests {
         expectNormalLayout(record)
     }
 
+    @Test("読み出し専用のファイル（バックアップから戻した物など）も読める")
+    func readsReadOnlyRecord() throws {
+        let workspace = try Workspace()
+        for kind in ["normal", "wal"] {
+            let url = try Fixture.record(kind, in: workspace)
+            let folder = url.deletingLastPathComponent()
+            for name in Fixture.fileNames(in: folder) {
+                try FileManager.default.setAttributes(
+                    [.posixPermissions: 0o400], ofItemAtPath: folder.appendingPathComponent(name).path
+                )
+            }
+            expectNormalLayout(try RecordReader.read(from: url))
+        }
+    }
+
     @Test("元のファイルを書き換えない。そばに余計なファイルも作らない")
     func leavesOriginalUntouched() throws {
         let workspace = try Workspace()

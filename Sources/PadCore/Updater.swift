@@ -35,9 +35,7 @@ public enum Updater {
                 removed += 1
             }
             var next = manifest
-            next.seen = Set(manifest.seen.map { $0.lowercased() })
-                .union(plan.additions.map { $0.bundleID.lowercased() })
-                .sorted()
+            next.seen = plan.seen
             next.updatedAt = Date()
             current = Manifest.url(in: plan.root)
             try next.save(to: plan.root)

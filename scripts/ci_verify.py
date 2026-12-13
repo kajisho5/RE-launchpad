@@ -83,7 +83,7 @@ def cmd_export(result, apps_dir, after_change=False):
         check_folder(folders, apps_dir, title, names)
     if not manifest:
         fail("目印のファイルが無い")
-    want_seen = {fx.PREFIX + ident for _, ident in fx.all_apps() + fx.LATER}
+    want_seen = {fx.PREFIX + ident for _, ident in fx.installed_apps()}
     if not want_seen <= set(manifest["seen"]):
         fail(f"目印の一覧に足りないアプリがある: {sorted(want_seen - set(manifest['seen']))}")
     print(f"OK: フォルダ {len(folders)} 個、エイリアス {sum(len(v) for v in folders.values())} 個を確認")

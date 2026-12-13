@@ -13,21 +13,8 @@ public enum UpdatePlanner {
         let unsortedFolderName = NameRules.sanitize(unsortedName)
         let unsorted = root.appendingPathComponent(unsortedFolderName, isDirectory: true)
 
-        // 足すもの：目印の一覧に無いアプリ
-        var taken = Set(((try? fileManager.contentsOfDirectory(atPath: unsorted.path)) ?? []).map { $0.lowercased() })
-        var listed = Set<String>()
-        let additions = installed
-            .filter { !seen.contains($0.bundleID.lowercased()) && listed.insert($0.bundleID.lowercased()).inserted }
-            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-            .map { app in
-                PlannedItem(
-                    name: NameRules.unique(NameRules.sanitize(app.name), taken: &taken),
-                    bundleID: app.bundleID,
-                    target: app.url
-                )
-            }
-
-        // 片付けるもの：書き出し先の中（Finder で動かした先も含む）で、指す先のアプリが無くなったエイリアス
+        // 書き出し先の中のエイリアスを全部見る。指しているアプリの場所と、指す先が無くなったエイリアスを集める
+        var pointed = Set<String>()
         var removals: [StaleAlias] = []
         if let walker = fileManager.enumerator(
             at: root,
@@ -35,8 +22,11 @@ public enum UpdatePlanner {
             options: [.skipsHiddenFiles, .skipsPackageDescendants]
         ) {
             for case let url as URL in walker where AliasWriter.isAlias(url) {
+                let original = AliasWriter.originalPath(of: url)
+                if let original, !original.isEmpty { pointed.insert(canonical(original)) }
+                if let target = try? AliasWriter.resolve(url) { pointed.insert(canonical(target.path)) }
                 let stale = StaleRule.isStale(
-                    originalPath: AliasWriter.originalPath(of: url),
+                    originalPath: original,
                     exists: { fileManager.fileExists(atPath: $0) },
                     resolves: {
                         guard let target = try? AliasWriter.resolve(url) else { return false }
@@ -54,7 +44,34 @@ public enum UpdatePlanner {
         }
         removals.sort { $0.url.path.localizedStandardCompare($1.url.path) == .orderedAscending }
 
-        return UpdatePlan(root: root, unsortedName: unsortedFolderName, additions: additions, removals: removals)
+        // 足すもの：目印の一覧に無いアプリ。すでにエイリアスがあるアプリは二重に足さない
+        var taken = Set(((try? fileManager.contentsOfDirectory(atPath: unsorted.path)) ?? []).map { $0.lowercased() })
+        var listed = Set<String>()
+        let additions = installed
+            .filter { !seen.contains($0.bundleID.lowercased()) && !pointed.contains(canonical($0.url.path)) }
+            .filter { listed.insert($0.bundleID.lowercased()).inserted }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            .map { app in
+                PlannedItem(
+                    name: NameRules.unique(NameRules.sanitize(app.name), taken: &taken),
+                    bundleID: app.bundleID,
+                    target: app.url
+                )
+            }
+
+        // 次の「見たアプリ」は、いま入っているアプリ。消えたアプリは外す（入れ直したら、また足せるように）。
+        // アプリが1つも見つからないのは置き場を読めなかったときなので、前の一覧をそのまま残す。
+        let nextSeen = installed.isEmpty ? seen : Set(installed.map { $0.bundleID.lowercased() })
+
+        return UpdatePlan(
+            root: root, unsortedName: unsortedFolderName, additions: additions, removals: removals,
+            seen: nextSeen.sorted()
+        )
+    }
+
+    /// 場所の書き方のゆれ（/var と /private/var など）をそろえる。
+    private static func canonical(_ path: String) -> String {
+        URL(fileURLWithPath: path).resolvingSymlinksInPath().path
     }
 }
 

@@ -43,6 +43,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate()
     }
 
+    /// ひらく画面は全部の窓の上に出しているので、ほかのアプリに移ったら閉じる（画面をふさいだままにしない）。
+    func applicationDidResignActive(_ notification: Notification) {
+        if launcher != nil { NSApp.terminate(nil) }
+    }
+
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool { true }
