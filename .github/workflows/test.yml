@@ -52,6 +52,20 @@ jobs:
       - name: Run the app and verify what it creates
         run: scripts/ci_run_app.sh
 
+      # 合否の確認ではなく、Finder と Dock での見え方の見本を撮る
+      - name: Capture how the result looks in Finder and the Dock
+        if: matrix.xcode == ''
+        run: scripts/ci_preview.sh
+
+      - name: Upload the preview
+        if: matrix.xcode == ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: preview-${{ matrix.runner }}
+          path: dist/preview
+          if-no-files-found: warn
+          retention-days: 30
+
       # リリースのときと同じ作り方（Apple シリコンと Intel の両対応）でも組み立てられることを確かめる
       - name: Build the universal app (same as the release build)
         if: matrix.xcode != ''
