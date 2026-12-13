@@ -15,7 +15,7 @@ macOS 26 以降。昔の記録を読み、同じ分類をフォルダとエイ�
   <a href="#使い方">使い方</a> ·
   <a href="#困ったとき">困ったとき</a> ·
   <a href="CHANGELOG.md">変更の記録</a> ·
-  <a href="#english">English</a>
+  <a href="README.en.md">English</a>
 </p>
 
 <p align="center">
@@ -161,19 +161,6 @@ macOS を上げたときに記録が消えていることがあります。Time 
 
 **うまく動かない・ほかの不具合。**
 [Issues](https://github.com/kajisho5/RE-launchpad/issues) に、macOS のバージョンと、画面に出た文を書いて知らせてください。
-
-## English
-
-RE-launchpad brings back your Launchpad folders on macOS 26 and later. It reads the old Launchpad record that is often still on your Mac and rebuilds the same grouping as ordinary Finder folders filled with aliases, which you can then put in the Dock.
-
-- **Install:** download the `.dmg` from the [latest release](https://github.com/kajisho5/RE-launchpad/releases/latest) and drag the app to Applications. Universal (Apple silicon and Intel), notarized by Apple.
-- **First run:** review the folders it found, then create them. If no record is found, you can pick one restored from a backup.
-- **After that:** opening the app shows your folders full screen. Click a folder to open it, click an app to launch it. Esc, a click on empty space, or switching to another app closes it.
-- **Keeping it current:** newly installed apps are added to “Unsorted” and aliases of removed apps go to the Trash, only after you confirm.
-- **Safe by design:** it never modifies the old record or your apps, never overwrites an existing folder, and sends nothing off your Mac. The only network use is checking for and downloading updates, which must be signed with the project’s key ([Sparkle](https://sparkle-project.org/)).
-- **Not a Launchpad clone:** no background process, no drag-to-rearrange, no search. The folders in Finder are the source of truth, so you rearrange them in Finder.
-
-The app’s interface is available in Japanese and English.
 
 ## ライセンス
 
