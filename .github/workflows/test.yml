@@ -52,6 +52,11 @@ jobs:
       - name: Run the app and verify what it creates
         run: scripts/ci_run_app.sh
 
+      # リリースのときと同じ作り方（Apple シリコンと Intel の両対応）でも組み立てられることを確かめる
+      - name: Build the universal app (same as the release build)
+        if: matrix.xcode != ''
+        run: scripts/build_app.sh
+
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v7

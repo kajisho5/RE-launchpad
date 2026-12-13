@@ -42,5 +42,11 @@ iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
 # その場で動かせるよう、仮の署名を付ける（配布用の署名と公証は runway が付け直す）
 codesign --force --sign - "$APP"
 codesign --verify --strict "$APP"
-lipo -archs "$APP/Contents/MacOS/RELaunchpad"
+ARCHS="$(lipo -archs "$APP/Contents/MacOS/RELaunchpad")"
+echo "対応する CPU: $ARCHS"
+if [ "${1:-}" != "--native" ]; then
+  for arch in arm64 x86_64; do
+    case " $ARCHS " in *" $arch "*) ;; *) echo "$arch 向けが入っていない" >&2; exit 1 ;; esac
+  done
+fi
 echo "できた: ${APP}（バージョン ${VERSION}）"

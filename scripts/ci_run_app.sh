@@ -112,6 +112,25 @@ shot 11-updated; quit
 "$PADTOOL" verify "$ROOT" > "$WORK/update.json"
 python3 scripts/ci_verify.py update "$WORK/update.json" "$WORK/Apps"
 
+echo "== 記録を自動で見つける（場所を指定せずに起動する）"
+# 利用者の Mac と同じ場所に架空の記録を置き、アプリが自分で見つけて読めるかを確かめる
+USUAL="/private$(getconf DARWIN_USER_DIR)com.apple.dock.launchpad/db"
+ROOT_AUTO="$HOME/アプリの分類 自動"
+rm -rf "$ROOT_AUTO"
+if [ -e "$USUAL" ]; then mv "$USUAL" "$WORK/usual-backup"; fi
+mkdir -p "$USUAL"
+cp "$RECORD" "$USUAL/db"
+open -n "$APP" --args -AppleLanguages "(ja)" -ApplePersistenceIgnoreState YES \
+  -rootPath "$ROOT_AUTO" -appDirs "$WORK/Apps" -appearance light -auto YES
+wait_for "自動で見つけた記録から、目印のファイルができる" test -f "$ROOT_AUTO/.re-launchpad.json"
+quit
+[ -d "$ROOT_AUTO/しごと道具" ] || { echo "::error::自動で見つけた記録からフォルダができていない"; exit 1; }
+[ "$(shasum -a 256 "$USUAL/db" | cut -d' ' -f1)" = "$RECORD_SUM" ] || { echo "::error::いつもの場所の記録が書き換わっている"; exit 1; }
+[ "$(ls -A "$USUAL")" = "db" ] || { echo "::error::いつもの場所の記録のそばにファイルが増えている"; ls -la "$USUAL"; exit 1; }
+rm -rf "$USUAL" "$ROOT_AUTO"
+if [ -e "$WORK/usual-backup" ]; then mv "$WORK/usual-backup" "$USUAL"; fi
+echo "OK: いつもの場所の記録を自動で見つけて読めた"
+
 echo "== 元の記録が変わっていないこと"
 [ "$(shasum -a 256 "$RECORD" | cut -d' ' -f1)" = "$RECORD_SUM" ] || { echo "::error::元の記録が書き換わっている"; exit 1; }
 [ "$(ls -A "$WORK/record")" = "db" ] || { echo "::error::元の記録のそばにファイルが増えている"; ls -la "$WORK/record"; exit 1; }
