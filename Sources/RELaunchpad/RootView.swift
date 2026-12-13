@@ -7,7 +7,6 @@ struct RootView: View {
 
     var body: some View {
         content
-            .containerBackground(.thinMaterial, for: .window)
             .task { model.start() }
     }
 

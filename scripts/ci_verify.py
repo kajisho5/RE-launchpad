@@ -91,7 +91,7 @@ def cmd_export(result, apps_dir, after_change=False):
 
 def cmd_change(apps_dir):
     name, ident = fx.NEWCOMER
-    fx.make_app(Path(apps_dir), name, ident)
+    fx.make_app(Path(apps_dir), name, ident, icons=shutil.which("sips") is not None)
     removed_name = next(n for n, i in fx.all_apps() if i == fx.REMOVED)
     shutil.rmtree(Path(apps_dir) / f"{removed_name}.app")
     print(f"足した: {name} ／ 消した: {removed_name}")

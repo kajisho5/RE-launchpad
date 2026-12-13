@@ -37,15 +37,15 @@ struct ShelfRow<Cells: View>: View {
                         .font(.system(size: 16, weight: .bold))
                         .foregroundStyle(titleColor)
                     Text(note)
-                        .font(.caption)
+                        .font(.callout)
                         .foregroundStyle(noteColor)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .frame(width: 190, alignment: .leading)
+                .frame(width: 200, alignment: .leading)
                 .padding(.top, 20)
                 .padding(.trailing, 10)
 
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 104, maximum: 140), spacing: 6)], alignment: .leading, spacing: 14) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 112, maximum: 150), spacing: 6)], alignment: .leading, spacing: 16) {
                     cells
                 }
                 .padding(.vertical, 16)
@@ -68,7 +68,7 @@ struct AppCell: View {
                 Image(nsImage: NSWorkspace.shared.icon(forFile: location.path))
                     .resizable()
                     .interpolation(.high)
-                    .frame(width: 52, height: 52)
+                    .frame(width: 56, height: 56)
             } else {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .strokeBorder(Theme.warn, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
@@ -78,17 +78,17 @@ struct AppCell: View {
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(Theme.warn)
                     }
-                    .frame(width: 48, height: 48)
-                    .padding(2)
+                    .frame(width: 50, height: 50)
+                    .padding(3)
             }
             Text(name)
-                .font(.caption)
+                .font(.callout)
                 .foregroundStyle(location == nil ? Theme.warn : .primary)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
             if let caption {
                 Text(caption)
-                    .font(.caption2)
+                    .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
@@ -114,7 +114,7 @@ struct ActionBar: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(destinationLabel)
-                    .font(.caption2)
+                    .font(.caption)
                     .foregroundStyle(.secondary)
                 Label(destination, systemImage: "folder")
                     .font(.callout.weight(.medium))
@@ -127,7 +127,7 @@ struct ActionBar: View {
             }
             Spacer(minLength: 12)
             Text(status)
-                .font(.caption)
+                .font(.callout)
                 .foregroundStyle(statusColor)
                 .multilineTextAlignment(.trailing)
                 .lineLimit(2)

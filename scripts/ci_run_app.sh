@@ -20,7 +20,7 @@ rm -rf "$WORK" "$SHOTS" "$ROOT" "$ROOT_EN"
 mkdir -p "$WORK" "$SHOTS"
 
 python3 scripts/make_fixture.py record normal "$WORK/record" >/dev/null
-python3 scripts/make_fixture.py apps "$WORK/Apps" >/dev/null
+python3 scripts/make_fixture.py apps "$WORK/Apps" --icons >/dev/null
 RECORD="$WORK/record/db"
 RECORD_SUM="$(shasum -a 256 "$RECORD" | cut -d' ' -f1)"
 
