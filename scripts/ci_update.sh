@@ -36,13 +36,27 @@ build() { # build <バージョン> <通し番号>
 
 version_of() { /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$1/Contents/Info.plist"; }
 
-publish() { # publish <鍵の名前>  →  新しいバージョンの zip を、その鍵で署名して配布元に置く
-  local name="$1"
+publish() { # 新しいバージョンの zip を、本物の鍵で署名して配布元に置く
   find "$WORK/site" -mindepth 1 -delete
   cp "$WORK/keep/RE-launchpad-9.9.9.zip" "$WORK/site/"
-  "$TOOLS/generate_appcast" --ed-key-file "$WORK/$name.key" --download-url-prefix "http://127.0.0.1:$PORT/" \
+  "$TOOLS/generate_appcast" --ed-key-file "$WORK/real.key" --download-url-prefix "http://127.0.0.1:$PORT/" \
     -o "$WORK/site/appcast.xml" "$WORK/site"
   grep -q 'sparkle:edSignature=' "$WORK/site/appcast.xml" || { echo "::error::appcast に署名が入っていない"; cat "$WORK/site/appcast.xml"; exit 1; }
+}
+
+forge() { # 配布元の更新情報の署名を、別の鍵で作った署名に差し替える（にせものの更新）
+  local good bad
+  good="$(sed -n 's/.*sparkle:edSignature="\([^"]*\)".*/\1/p' "$WORK/site/appcast.xml")"
+  bad="$("$TOOLS/sign_update" --ed-key-file "$WORK/other.key" -p "$WORK/site/RE-launchpad-9.9.9.zip")"
+  [ -n "$good" ] && [ -n "$bad" ] && [ "$good" != "$bad" ] || { echo "::error::にせものの署名を用意できなかった"; exit 1; }
+  python3 - "$WORK/site/appcast.xml" "$good" "$bad" <<'PY'
+import sys
+path, good, bad = sys.argv[1:4]
+text = open(path, encoding="utf-8").read()
+assert text.count(good) == 1
+open(path, "w", encoding="utf-8").write(text.replace(good, bad))
+PY
+  grep -q "sparkle:edSignature=\"$bad\"" "$WORK/site/appcast.xml" || { echo "::error::署名を差し替えられなかった"; exit 1; }
 }
 
 install_old() {
@@ -73,7 +87,7 @@ build 1.0.0 1
 ditto dist/RE-launchpad.app "$WORK/keep/old.app"
 
 echo "== 仮の配布元を立てる"
-publish real
+publish
 cat "$WORK/site/appcast.xml"
 python3 -m http.server "$PORT" --bind 127.0.0.1 --directory "$WORK/site" >"$WORK/server.log" 2>&1 &
 SERVER=$!
@@ -106,7 +120,8 @@ done
 if [ -n "$reopened" ]; then echo "OK: 入れ替えのあと、アプリが開き直された"; else echo "::warning::入れ替えのあと、アプリが開き直されたかは確かめられなかった"; fi
 
 echo "== 別の鍵で署名した更新（にせもの）は入れない"
-publish other
+publish
+forge
 : > "$WORK/server.log"
 install_old
 launch_old
