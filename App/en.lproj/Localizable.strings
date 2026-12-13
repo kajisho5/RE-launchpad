@@ -1,0 +1,67 @@
+/* RE-launchpad UI strings (English) */
+
+"folder.root" = "App Folders";
+"folder.unsorted" = "Unsorted";
+"path.home" = "Home";
+
+"action.reveal" = "Show in Finder";
+"action.chooseRecord" = "Choose File";
+"action.chooseAnotherRecord" = "Open Another Record";
+"action.change" = "Change";
+"action.export" = "Create Folders";
+"action.update" = "Update";
+
+"record.notFound.title" = "No old Launchpad record was found on this Mac";
+"record.notFound.detail" = "If you have a record file restored from Time Machine or another backup, you can choose it. The file is named “db” and sits in the “db” folder inside a folder named “com.apple.dock.launchpad”.";
+"record.unreadable.title" = "The record could not be opened";
+"record.unreadable.detail" = "The file is damaged or cannot be read. You can choose another file.\nReason: %@";
+"record.unexpected.title" = "This does not look like a Launchpad record";
+"record.unexpected.detail" = "The file opened, but its contents are not laid out like a Launchpad record. You can choose another file.\nReason: %@";
+"record.empty.title" = "The record has no folders";
+"record.empty.detail" = "It looks like you did not use folders in Launchpad, so there is nothing to bring back. You can choose another record.";
+
+"review.title" = "Your old folders were found";
+"review.summary" = "Folders: %lld, apps: %lld";
+"review.folder.count" = "Apps: %lld";
+"review.folder.unsorted" = "Apps: %lld\nApps that were not in a folder";
+"review.folder.missing" = "Not found: %lld\nNo alias will be made";
+"review.folder.conflict" = "A folder with this name exists\nIt will not be replaced";
+"a11y.missing" = "%@, not found on this Mac";
+
+"bar.destination" = "Destination";
+"bar.folder" = "Your folders";
+"bar.willCreate" = "Will create folders: %lld, aliases: %lld";
+"bar.willUpdate" = "Will add %lld and move %lld to the Trash";
+"bar.stopped.conflict" = "Stopped: a folder with the same name exists.\nChange the destination to continue.";
+"bar.stopped.file" = "Stopped: a file with the destination’s name exists.\nChange the destination to continue.";
+
+"update.title" = "Changes since last time";
+"update.summary" = "To add: %lld, to tidy up: %lld";
+"update.add.title" = "Add to “%@”";
+"update.add.note" = "Apps: %lld\nNewly installed";
+"update.remove.title" = "Move to Trash";
+"update.remove.note" = "Aliases: %lld\nTheir apps are gone";
+"update.none.title" = "Nothing has changed";
+"update.none.detail" = "No apps were added or removed since last time.";
+
+"done.export.title" = "Done";
+"done.export.summary" = "Created folders: %lld, aliases: %lld.";
+"done.update.title" = "Updated";
+"done.update.summary" = "Added %lld and moved %lld to the Trash.";
+
+"dock.title" = "Put it in the Dock to use it like Launchpad";
+"dock.step1" = "Click “Show in Finder”.";
+"dock.step2" = "Drag the “%@” folder to the Dock, between the divider and the Trash.";
+"dock.step3" = "Right-click the folder in the Dock to show its contents as a grid.";
+
+"panel.record.message" = "Choose the old Launchpad record file (db)";
+"panel.record.prompt" = "Open";
+"panel.destination.message" = "Choose where to put the “%@” folder";
+"panel.destination.prompt" = "Put Here";
+
+"error.manifest.title" = "The marker in this folder could not be read";
+"error.manifest.detail" = "The marker file inside the folder is damaged. Rename the folder or move it elsewhere, then open the app again.\nReason: %@";
+"error.export.title" = "Stopped partway";
+"error.export.detail" = "Stopped after creating %lld aliases. What was created is still there. To try again, delete the unfinished folder or change the destination.\nLocation: %@\nReason: %@";
+"error.update.title" = "The update stopped partway";
+"error.update.detail" = "Stopped after adding %lld and moving %lld to the Trash. Open the app again to continue.\nLocation: %@\nReason: %@";

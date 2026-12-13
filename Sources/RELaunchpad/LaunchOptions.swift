@@ -1,0 +1,30 @@
+import Foundation
+
+/// 起動時の指定。ふだんは何も指定しない。自動テストでは、記録・書き出し先・アプリ置き場を差し替える。
+/// （`-recordPath /x` のように起動引数で渡すと、UserDefaults から読める）
+struct LaunchOptions: Sendable {
+    var recordURL: URL?
+    var rootURL: URL?
+    var appRoots: [URL]?
+    /// 確かめる画面で止まらず、そのまま実行する（自動テスト用）。
+    var runsAutomatically: Bool
+    var appearance: String?
+
+    static let rootKey = "rootPath"
+
+    static func current(defaults: UserDefaults = .standard) -> LaunchOptions {
+        func url(_ key: String) -> URL? {
+            guard let path = defaults.string(forKey: key), !path.isEmpty else { return nil }
+            return URL(fileURLWithPath: (path as NSString).expandingTildeInPath)
+        }
+        let roots = defaults.string(forKey: "appDirs")?
+            .split(separator: ":").map { URL(fileURLWithPath: String($0), isDirectory: true) }
+        return LaunchOptions(
+            recordURL: url("recordPath"),
+            rootURL: url(rootKey),
+            appRoots: (roots?.isEmpty ?? true) ? nil : roots,
+            runsAutomatically: defaults.bool(forKey: "auto"),
+            appearance: defaults.string(forKey: "appearance")
+        )
+    }
+}

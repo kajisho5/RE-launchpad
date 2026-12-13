@@ -1,0 +1,124 @@
+# 自動テスト。架空データで中身を確かめ、できたアプリを実際に動かして画面を撮る。
+name: test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check (${{ matrix.label }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: macOS 26, Xcode 26
+            runner: macos-26
+            xcode: ""
+          - label: macOS 27, Xcode 27.2
+            runner: xcode-27
+            xcode: "27.2"
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select Xcode
+        if: matrix.xcode != ''
+        run: sudo xcode-select -s "/Applications/Xcode_${{ matrix.xcode }}.app/Contents/Developer"
+
+      - name: Versions
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+
+      - name: Unit tests
+        run: swift test
+
+      - name: Build the app
+        run: scripts/build_app.sh --native
+
+      - name: Run the app and verify what it creates
+        run: scripts/ci_run_app.sh
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots-${{ matrix.runner }}
+          path: dist/screenshots
+          if-no-files-found: warn
+          retention-days: 30
+
+  # Launchpad がまだある macOS 15 のランナーから、本物の記録を取り出す（表の形が想定どおりかを見るため）。
+  real-record:
+    runs-on: macos-15
+    timeout-minutes: 10
+    outputs:
+      found: ${{ steps.copy.outputs.found }}
+    steps:
+      - name: Copy the real Launchpad record
+        id: copy
+        run: |
+          set -euo pipefail
+          sw_vers
+          dir="/private$(getconf DARWIN_USER_DIR)com.apple.dock.launchpad/db"
+          echo "場所: $dir"
+          ls -la "$dir" || true
+          if [ -f "$dir/db" ]; then
+            mkdir -p real-record
+            cp "$dir"/db* real-record/
+            echo "found=true" >> "$GITHUB_OUTPUT"
+            sqlite3 "file:real-record/db?mode=ro" ".schema" || true
+            sqlite3 "file:real-record/db?mode=ro" "select type, count(*) from items group by type;" || true
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::このランナーには Launchpad の記録が無かった（本物の記録での確認はできていない）"
+          fi
+
+      - name: Upload the record
+        if: steps.copy.outputs.found == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: real-record
+          path: real-record
+          retention-days: 7
+
+  # 取り出した本物の記録を、このアプリの読み取り部分で読む。
+  real-record-read:
+    needs: real-record
+    if: needs.real-record.outputs.found == 'true'
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: real-record
+          path: real-record
+      - name: Read it with padtool
+        run: |
+          set -euo pipefail
+          swift build --product padtool
+          "$(swift build --product padtool --show-bin-path)/padtool" inspect real-record/db | tee real-record.json
+          python3 - <<'PY'
+          import json
+          data = json.load(open("real-record.json"))
+          folders = data["folders"]
+          apps = sum(len(f["apps"]) for f in folders) + len(data["looseApps"])
+          print(f"フォルダ {len(folders)} 個: {[f['title'] for f in folders]}")
+          print(f"アプリ {apps} 個（フォルダの外 {len(data['looseApps'])} 個）")
+          assert data["found"], "記録が見つからない扱いになった"
+          assert apps > 0, "本物の記録からアプリを1つも読めなかった"
+          PY

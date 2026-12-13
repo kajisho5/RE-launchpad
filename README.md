@@ -1,1 +1,74 @@
-# RE-launchpad
+<p align="center">
+  <img src="design/icon-256.png" width="128" height="128" alt="">
+</p>
+<h1 align="center">RE-launchpad</h1>
+<p align="center">macOS 26 で消えた Launchpad のフォルダ分けを、Finder のフォルダとして取り戻す Mac アプリ</p>
+
+<p align="center">
+  <a href="https://github.com/kajisho5/RE-launchpad/releases/latest">ダウンロード</a>
+</p>
+
+macOS 26（Tahoe）で Launchpad が無くなり、自分で作ったフォルダ分けが使えなくなりました。
+でも、昔の Launchpad の記録は Mac の中に残っていることがあります。
+RE-launchpad はその記録を読み、同じ分類を **Finder のフォルダとエイリアス** として作り直します。
+できたフォルダを Dock に置けば、Apple 純正の仕組みだけで、前と同じ分類からアプリを開けます。
+
+## できること
+
+- 昔の Launchpad の記録を自動で探して読む。見つからなければ、ファイルを選んで読む（Time Machine から戻したファイルも読めます）。
+- 読み取った分類を一覧で見せる。アプリが今も入っているか、もう無いかも分かります。
+- 選んだ場所に、分類フォルダとエイリアスを作る。フォルダに入れていなかったアプリは「未分類」にまとめます。
+- 開き直すたびに更新する。新しく入れたアプリを「未分類」に足し、無くなったアプリのエイリアスをゴミ箱に入れます。実行の前に、何を足して何を片付けるかを必ず見せます。
+- Dock への置き方を案内する。
+
+## しないこと
+
+- ランチャーの画面は作りません（アイコンを並べる画面が欲しい場合は、ほかのアプリが向いています）。
+- 常駐しません。開いている間だけ動きます。
+- 分類を編集する画面はありません。移動は Finder でドラッグしてください。
+- Dock を自動で書き換えません。フォルダを Dock に置くのは、ご自身のドラッグです。
+- 複数の Mac の同期はしません。
+
+## 元のファイルには触りません
+
+- **昔の記録は書き換えません。** 一時的な写しを取り、写しのほうを読みます。
+- **アプリ本体には触りません。** 作るのはエイリアス（近道）だけです。
+- **すでにあるフォルダは上書きしません。** 書き出し先に同じ名前のフォルダがあれば、何も作らずに止めて知らせます。
+- **片付けは「ゴミ箱に入れる」です。** 完全には消しません。対象は、このアプリが作ったフォルダの中の、アプリが無くなったエイリアスだけです。
+- 通信はしません。記録もアプリの一覧も、Mac の外に出ません。
+
+## 入れ方
+
+1. [リリースのページ](https://github.com/kajisho5/RE-launchpad/releases/latest) から `.dmg` をダウンロードして開きます。
+2. 「RE-launchpad」を「アプリケーション」にドラッグします。
+
+macOS 26 以降で動きます。Apple の公証を受けています。
+
+## 昔の記録の場所
+
+ふつうは次の場所にあります（利用者ごとに違うフォルダの下です）。
+
+```
+/private$(getconf DARWIN_USER_DIR)com.apple.dock.launchpad/db/db
+```
+
+macOS を上げたあとも残っていることが多いようですが、無くなっていたという報告もあります。
+無い場合は、Time Machine などのバックアップから上のファイルを取り出して、アプリで選んでください。
+
+## 作りと確かめ方
+
+- Swift と SwiftUI。外部のライブラリは使っていません。記録の読み取りには OS 付属の SQLite を使います。
+- 中身（記録の読み取り、書き出し計画、エイリアス作成、更新）は `Sources/PadCore` にあり、画面から切り離して自動テストで守っています。
+- テスト用の記録は `scripts/make_fixture.py` で作る架空のデータです。
+- GitHub Actions の Mac で、自動テストに加えて、できたアプリを実際に動かし、作られたフォルダとエイリアスの指す先を検証しています。
+- `VERSION` を書き換えて main に入れると、署名・公証つきの `.dmg` が自動でリリースされます。
+
+設計は [docs/design.md](docs/design.md)、見た目の決まりは [DESIGN.md](DESIGN.md) にあります。
+
+## English
+
+RE-launchpad brings back your Launchpad folders on macOS 26 and later. It reads the old Launchpad record that is often still on your Mac and rebuilds the same grouping as ordinary Finder folders filled with aliases, which you can then put in the Dock. It never modifies the old record or your apps, never overwrites an existing folder, and moves stale aliases to the Trash rather than deleting them. Open it again any time to add newly installed apps to “Unsorted”. It is not a launcher and does not run in the background.
+
+## ライセンス
+
+MIT License。Launchpad は Apple Inc. の商標です。このアプリは Apple とは関係ありません。
