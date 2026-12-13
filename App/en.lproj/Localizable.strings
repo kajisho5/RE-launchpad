@@ -65,3 +65,29 @@
 "error.export.detail" = "Stopped after creating %lld aliases. What was created is still there. To try again, delete the unfinished folder or change the destination.\nLocation: %@\nReason: %@";
 "error.update.title" = "The update stopped partway";
 "error.update.detail" = "Stopped after adding %lld and moving %lld to the Trash. Open the app again to continue.\nLocation: %@\nReason: %@";
+
+/* Launcher */
+"launcher.notice.both" = "New apps: %lld. Apps that are gone: %lld.";
+"launcher.notice.added" = "New apps: %lld.";
+"launcher.notice.removed" = "Apps that are gone: %lld.";
+"launcher.update" = "Update Folders";
+"launcher.update.quiet" = "Update Folders…";
+"launcher.missing" = "“%@” can’t be found. The app was deleted or moved.";
+"launcher.openFailed" = "“%@” couldn’t be opened. %@";
+"launcher.folder.missing" = "Not found: %lld";
+"launcher.empty.title" = "The app folders are empty";
+"launcher.empty.detail" = "Make folders in Finder and put app aliases in them. They will show up here.";
+"launcher.unreadable.title" = "The app folders can’t be read";
+"launcher.unreadable.detail" = "%@";
+"a11y.folder" = "%@, folder, %lld items";
+
+/* Menu */
+"menu.about" = "About RE-launchpad";
+"menu.hide" = "Hide RE-launchpad";
+"menu.quit" = "Quit RE-launchpad";
+"menu.edit" = "Edit";
+"menu.copy" = "Copy";
+"menu.selectAll" = "Select All";
+"menu.window" = "Window";
+"menu.minimize" = "Minimize";
+"menu.close" = "Close";

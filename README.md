@@ -44,13 +44,14 @@ Dock に置くと、押したときに分類が開きます。
 - 選んだ場所に、分類フォルダとエイリアスを作る。フォルダに入れていなかったアプリは「未分類」にまとめます。
 - 開き直すたびに更新する。新しく入れたアプリを「未分類」に足し、無くなったアプリのエイリアスをゴミ箱に入れます。実行の前に、何を足して何を片付けるかを必ず見せます。
 - Dock への置き方を案内する。
+- **分類フォルダができたあとは、開くと全画面に分類とアプリが並ぶ**（ひらく画面）。フォルダは押すとその場で開き、アプリを押すと起動して画面は閉じます。何もない所を押すか Esc キーで閉じます。矢印キーと Return でも選べます。
 
 最初から作り直したいときは、できた分類フォルダを別の名前に変えるか消してから、もう一度開いてください。
 
 ## しないこと
 
-- ランチャーの画面は作りません（アイコンを並べる画面が欲しい場合は、ほかのアプリが向いています）。
-- 常駐しません。開いている間だけ動きます。
+- 昔の Launchpad そのものにはなりません。ひらく画面は Finder のフォルダを見せるだけで、並びは名前順です。画面の上での並べ替え・検索・指でつまむ呼び出しはありません（それが欲しい場合は、ほかのアプリが向いています）。
+- 常駐しません。開いている間だけ動きます。ひらく画面は、Dock の RE-launchpad を押して呼び出します。
 - 分類を編集する画面はありません。移動は Finder でドラッグしてください。
 - Dock を自動で書き換えません。フォルダを Dock に置くのは、ご自身のドラッグです。
 - 複数の Mac の同期はしません。
@@ -93,7 +94,7 @@ macOS を上げたあとも残っていることが多いようですが、無�
 
 ## English
 
-RE-launchpad brings back your Launchpad folders on macOS 26 and later. It reads the old Launchpad record that is often still on your Mac and rebuilds the same grouping as ordinary Finder folders filled with aliases, which you can then put in the Dock. It never modifies the old record or your apps, never overwrites an existing folder, and moves stale aliases to the Trash rather than deleting them. Open it again any time to add newly installed apps to “Unsorted”. It is not a launcher and does not run in the background.
+RE-launchpad brings back your Launchpad folders on macOS 26 and later. It reads the old Launchpad record that is often still on your Mac and rebuilds the same grouping as ordinary Finder folders filled with aliases, which you can then put in the Dock. It never modifies the old record or your apps, never overwrites an existing folder, and moves stale aliases to the Trash rather than deleting them. Open it again any time to add newly installed apps to “Unsorted”. Once the folders exist, opening the app shows them full screen: click a folder to open it, click an app to launch it. The folders in Finder stay the source of truth, so you rearrange them in Finder. It does not run in the background.
 
 ## ライセンス
 

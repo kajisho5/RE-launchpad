@@ -212,7 +212,8 @@ def make_app(folder, name, ident, icons=False):
     contents = folder / f"{name}.app" / "Contents"
     (contents / "MacOS").mkdir(parents=True, exist_ok=True)
     stub = contents / "MacOS" / "stub"
-    stub.write_text("#!/bin/sh\nexit 0\n")
+    # 起動されたら印のファイルを残す（「ひらく画面」から本当に開けたかを確かめるのに使う）
+    stub.write_text('#!/bin/sh\n: > "$(dirname "$0")/../launched"\nsleep 3\nexit 0\n')
     stub.chmod(0o755)
     info = {
         "CFBundleIdentifier": PREFIX + ident, "CFBundleName": name, "CFBundlePackageType": "APPL",

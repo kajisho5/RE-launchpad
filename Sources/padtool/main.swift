@@ -84,9 +84,8 @@ case "verify":
 case "window":
     guard arguments.count >= 2, let pid = Int(arguments[1]) else { fail("usage: padtool window <pid>", code: 64) }
     let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
-    let windows = info.filter {
-        ($0[kCGWindowOwnerPID as String] as? Int) == pid && ($0[kCGWindowLayer as String] as? Int) == 0
-    }
+    // ふつうの窓は層 0。ひらく画面はメニューバーより上の層に出すので、層は問わない。
+    let windows = info.filter { ($0[kCGWindowOwnerPID as String] as? Int) == pid }
     // いちばん大きい窓を選ぶ
     func area(_ window: [String: Any]) -> Double {
         let bounds = window[kCGWindowBounds as String] as? [String: Any] ?? [:]

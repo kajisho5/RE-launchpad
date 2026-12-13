@@ -9,6 +9,10 @@ struct LaunchOptions: Sendable {
     /// 確かめる画面で止まらず、そのまま実行する（自動テスト用）。
     var runsAutomatically: Bool
     var appearance: String?
+    /// 分類フォルダがあっても、ひらく画面ではなく、記録を読む・更新する窓を出す（自動テスト用）。
+    var opensSetup: Bool
+    /// ひらく画面で、この名前のアプリを自動で押す（自動テスト用）。
+    var launchItem: String?
 
     static let rootKey = "rootPath"
 
@@ -24,7 +28,9 @@ struct LaunchOptions: Sendable {
             rootURL: url(rootKey),
             appRoots: (roots?.isEmpty ?? true) ? nil : roots,
             runsAutomatically: defaults.bool(forKey: "auto"),
-            appearance: defaults.string(forKey: "appearance")
+            appearance: defaults.string(forKey: "appearance"),
+            opensSetup: defaults.bool(forKey: "setup"),
+            launchItem: defaults.string(forKey: "launchItem")
         )
     }
 }
