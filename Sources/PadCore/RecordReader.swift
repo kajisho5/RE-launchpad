@@ -37,6 +37,11 @@ public enum RecordReader {
                     try fileManager.copyItem(at: side, to: URL(fileURLWithPath: copy.path + suffix))
                 }
             }
+            // 元が「読み出し専用」（バックアップから戻したファイルなど）だと、写しも読み出し専用になって開けないことがある。
+            // 写しは自分の物なので、読み書きできるようにしておく。
+            for suffix in ["", "-wal", "-shm"] where fileManager.fileExists(atPath: copy.path + suffix) {
+                try fileManager.setAttributes([.posixPermissions: 0o600], ofItemAtPath: copy.path + suffix)
+            }
         } catch {
             throw RecordError.unreadable(error.localizedDescription)
         }

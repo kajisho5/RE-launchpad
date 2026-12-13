@@ -140,6 +140,63 @@ struct UpdateTests {
         #expect(plan.isEmpty)
     }
 
+    @Test("消えたアプリを入れ直すと、また「未分類」に足す")
+    func addsBackReinstalledApp() throws {
+        var scene = try exported()
+        let gone = scene.installed.remove(at: 1)
+        try FileManager.default.removeItem(at: gone.url)
+        let (cleanup, manifest) = try makePlan(scene)
+        #expect(cleanup.removals.count == 1)
+        _ = try Updater.run(cleanup, manifest: manifest)
+
+        scene.installed.append(try Fixture.app("ネイロ箱", id: "neirobako", in: scene.apps))
+        let (plan, _) = try makePlan(scene)
+        #expect(plan.additions.map(\.name) == ["ネイロ箱"])
+    }
+
+    @Test("記録に載っていて入っていなかったアプリも、あとで入れたら「未分類」に足す")
+    func addsAppThatWasMissingAtExport() throws {
+        let workspace = try Workspace()
+        let apps = try workspace.folder("Apps")
+        var installed = [try Fixture.app("ソラノート", id: "soranote", in: apps)]
+        let record = PadRecord(
+            folders: [RecordFolder(title: "しごと道具", apps: [
+                RecordApp(title: "ソラノート", bundleID: "test.kakuu.soranote"),
+                RecordApp(title: "センビキ", bundleID: "test.kakuu.senbiki"),
+            ])],
+            looseApps: []
+        )
+        let root = workspace.url.appendingPathComponent("分類")
+        _ = try Exporter.run(ExportPlanner.plan(
+            record: record, installed: installed, root: root, unsortedName: Self.unsorted
+        ))
+
+        installed.append(try Fixture.app("センビキ", id: "senbiki", in: apps))
+        let (plan, _) = try makePlan(Scene(workspace: workspace, apps: apps, root: root, installed: installed))
+        #expect(plan.additions.map(\.name) == ["センビキ"])
+    }
+
+    @Test("目印の一覧から外れていても、エイリアスがもうあるアプリは二重に足さない")
+    func neverAddsTwice() throws {
+        let scene = try exported()
+        var manifest = try #require(try Manifest.load(from: scene.root))
+        manifest.seen = []
+        try manifest.save(to: scene.root)
+
+        let (plan, _) = try makePlan(scene)
+        #expect(plan.isEmpty)
+        #expect(plan.seen.count == 3)
+    }
+
+    @Test("アプリが1つも見つからないときは、目印の一覧をそのまま残す")
+    func keepsSeenWhenScanFindsNothing() throws {
+        var scene = try exported()
+        scene.installed = []
+        let (plan, manifest) = try makePlan(scene)
+        #expect(plan.additions.isEmpty)
+        #expect(plan.seen == manifest.seen)
+    }
+
     @Test("片付けるかどうかの決まり")
     func staleRule() {
         let none: (String) -> Bool = { _ in false }

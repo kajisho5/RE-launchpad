@@ -29,7 +29,9 @@ final class AppUpdater: NSObject, SPUUpdaterDelegate {
 
     /// 前に見つけてある、まだ入れていない新しいバージョン。
     var pendingVersion: String? {
-        guard let version = defaults.string(forKey: Self.pendingVersionKey), version != Self.currentVersion else { return nil }
+        guard let version = defaults.string(forKey: Self.pendingVersionKey),
+              version.compare(Self.currentVersion, options: .numeric) == .orderedDescending
+        else { return nil }
         return version
     }
 

@@ -51,9 +51,7 @@ public enum ExportPlanner {
         var isDirectory: ObjCBool = false
         let rootExists = fileManager.fileExists(atPath: root.path, isDirectory: &isDirectory)
         let rootIsFile = rootExists && !isDirectory.boolValue
-        let existing: Set<String> = rootExists && !rootIsFile
-            ? Set(((try? fileManager.contentsOfDirectory(atPath: root.path)) ?? []).map { $0.lowercased() })
-            : []
+        let rootIsFolder = rootExists && !rootIsFile
 
         var folders: [PlannedFolder] = []
         var conflicts: [String] = []
@@ -69,7 +67,8 @@ public enum ExportPlanner {
                     name: itemName, bundleID: app.bundleID, target: installedByID[app.bundleID.lowercased()]?.url
                 ))
             }
-            let clash = existing.contains(key)
+            // 実行のときと同じ聞き方（その名前の物があるか）で確かめる。名前の文字の持ち方が違っても見逃さない
+            let clash = rootIsFolder && fileManager.fileExists(atPath: root.appendingPathComponent(name).path)
             if clash { conflicts.append(name) }
             folders.append(PlannedFolder(name: name, items: items, isUnsorted: key == unsortedKey, conflicts: clash))
         }
@@ -83,9 +82,9 @@ public enum ExportPlanner {
             problem = nil
         }
 
-        var seen = Set(installed.map { $0.bundleID.lowercased() })
-        for app in record.looseApps { seen.insert(app.bundleID.lowercased()) }
-        seen.formUnion(foldered)
+        // 「見たアプリ」は、いま入っているアプリだけ。記録に載っていても入っていないアプリは入れない
+        // （あとで入れ直したときに「新しく入れたアプリ」として「未分類」に足せるように）
+        let seen = Set(installed.map { $0.bundleID.lowercased() })
 
         return ExportPlan(root: root, folders: folders, problem: problem, seen: seen.sorted())
     }

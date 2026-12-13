@@ -138,14 +138,17 @@ public struct UpdatePlan: Sendable, Equatable {
     public let unsortedName: String
     public let additions: [PlannedItem]
     public let removals: [StaleAlias]
+    /// 更新のあと、目印のファイルに「見たアプリ」として書く Bundle ID。
+    public let seen: [String]
 
     public var isEmpty: Bool { additions.isEmpty && removals.isEmpty }
 
-    public init(root: URL, unsortedName: String, additions: [PlannedItem], removals: [StaleAlias]) {
+    public init(root: URL, unsortedName: String, additions: [PlannedItem], removals: [StaleAlias], seen: [String]) {
         self.root = root
         self.unsortedName = unsortedName
         self.additions = additions
         self.removals = removals
+        self.seen = seen
     }
 }
 
