@@ -35,7 +35,14 @@ Dock に置くと、押したときに分類が開きます。
   <img src="docs/screenshots/dock-open.png" width="560" alt="Dock に置いた分類フォルダを押した様子">
 </p>
 
-画像は GitHub の Mac で、架空のアプリを使って撮ったものです。
+分類フォルダができたあとに RE-launchpad を開くと、全画面に並びます（ひらく画面）。フォルダは押すとその場で開きます。
+
+<p>
+  <img src="docs/screenshots/launcher.png" width="420" alt="ひらく画面。分類の札と、未分類のアプリが並ぶ">
+  <img src="docs/screenshots/launcher-folder.png" width="420" alt="ひらく画面でフォルダを開いた様子">
+</p>
+
+画像は GitHub の Mac で、架空のアプリを使って撮ったものです（後ろが黒いのは、その Mac の壁紙が黒いためです）。
 
 ## できること
 
