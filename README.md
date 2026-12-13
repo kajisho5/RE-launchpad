@@ -8,10 +8,34 @@
   <a href="https://github.com/kajisho5/RE-launchpad/releases/latest">ダウンロード</a>
 </p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/review-dark.png">
+    <img src="docs/screenshots/review-light.png" width="720" alt="読み取った分類の一覧。フォルダごとにアプリが並び、もう無いアプリは点線の枠で示される">
+  </picture>
+</p>
+
 macOS 26（Tahoe）で Launchpad が無くなり、自分で作ったフォルダ分けが使えなくなりました。
 でも、昔の Launchpad の記録は Mac の中に残っていることがあります。
 RE-launchpad はその記録を読み、同じ分類を **Finder のフォルダとエイリアス** として作り直します。
 できたフォルダを Dock に置けば、Apple 純正の仕組みだけで、前と同じ分類からアプリを開けます。
+
+## できあがりの見え方
+
+Finder では、分類ごとのフォルダが並びます。中身はアプリへのエイリアスで、アプリのアイコンのまま表示され、開くとアプリが起動します。
+
+<p>
+  <img src="docs/screenshots/finder-root.png" width="420" alt="Finder で開いた分類フォルダ。フォルダが5つ並ぶ">
+  <img src="docs/screenshots/finder-folder.png" width="420" alt="フォルダの中身。アプリのアイコンのエイリアスが並ぶ">
+</p>
+
+Dock に置くと、押したときに分類が開きます。
+
+<p>
+  <img src="docs/screenshots/dock-open.png" width="560" alt="Dock に置いた分類フォルダを押した様子">
+</p>
+
+画像は GitHub の Mac で、架空のアプリを使って撮ったものです。
 
 ## できること
 
